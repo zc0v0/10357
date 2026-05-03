@@ -3,9 +3,8 @@ package com.supplychain.game.gui;
 import com.supplychain.game.GameState;
 
 import javax.swing.*;
+import javax.swing.border.TitledBorder;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 public class MainFrame extends JFrame {
     private GameState gameState;
@@ -17,7 +16,7 @@ public class MainFrame extends JFrame {
     private JLabel daysLeftLabel;
     private JProgressBar overallProgressBar;
     
-    // ========== 左侧快捷操作面板 ==========
+    // ========== 左侧面板按钮 ==========
     private JButton nextDayBtn;
     private JButton nextWeekBtn;
     private JButton nextMonthBtn;
@@ -33,12 +32,11 @@ public class MainFrame extends JFrame {
     private JLabel bomStatusLabel;
     private JLabel pendingOrdersLabel;
     private JLabel inventoryValueLabel;
-    private JTextArea statusTextArea;
     
     // ========== 底部事件日志 ==========
     private JTextArea eventLogTextArea;
     
-    // ========== 功能面板 (保留用于详细查看) ==========
+    // ========== 功能面板 ==========
     private JPanel mainContentPanel;
     private CardLayout cardLayout;
     
@@ -49,6 +47,11 @@ public class MainFrame extends JFrame {
     private RnDPanel rndPanel;
     private CertificationPanel certificationPanel;
     private EventLogPanel eventLogPanel;
+    
+    // ========== 按钮尺寸常量 ==========
+    private static final int BTN_WIDTH = 170;
+    private static final int BTN_HEIGHT = 45;
+    private static final Dimension BTN_SIZE = new Dimension(BTN_WIDTH, BTN_HEIGHT);
 
     public MainFrame(GameState gameState) {
         this.gameState = gameState;
@@ -60,13 +63,18 @@ public class MainFrame extends JFrame {
         setMinimumSize(new Dimension(1400, 800));
         setBackground(StyleManager.BG_MAIN);
         
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        
         initializeComponents();
         layoutComponents();
         updateDisplay();
     }
     
     private void initializeComponents() {
-        // 状态栏标签
         timeLabel = new JLabel();
         StyleManager.styleSubtitleLabel(timeLabel);
         
@@ -84,35 +92,14 @@ public class MainFrame extends JFrame {
         overallProgressBar.setPreferredSize(new Dimension(250, 30));
         overallProgressBar.setFont(StyleManager.FONT_HEADER);
         
-        // 快捷操作按钮
-        nextDayBtn = new JButton("下一天");
-        StyleManager.stylePrimaryButton(nextDayBtn);
-        nextDayBtn.setPreferredSize(new Dimension(120, 40));
+        nextDayBtn = createStyledButton("下一天", StyleManager.BTN_PRIMARY_BG);
+        nextWeekBtn = createStyledButton("下一周", StyleManager.BTN_SUCCESS_BG);
+        nextMonthBtn = createStyledButton("下一月", StyleManager.BTN_WARNING_BG);
         
-        nextWeekBtn = new JButton("下一周");
-        StyleManager.styleSuccessButton(nextWeekBtn);
-        nextWeekBtn.setPreferredSize(new Dimension(120, 40));
+        quickProcureBtn = createStyledButton("快速采购", StyleManager.PROGRESS_PURPLE);
+        startRndBtn = createStyledButton("开始研发", StyleManager.BTN_PRIMARY_BG);
+        startCertBtn = createStyledButton("开始认证", StyleManager.BTN_SUCCESS_BG);
         
-        nextMonthBtn = new JButton("下一月");
-        StyleManager.styleWarningButton(nextMonthBtn);
-        nextMonthBtn.setPreferredSize(new Dimension(120, 40));
-        
-        quickProcureBtn = new JButton("快速采购");
-        quickProcureBtn.setFont(StyleManager.FONT_HEADER);
-        quickProcureBtn.setPreferredSize(new Dimension(120, 40));
-        quickProcureBtn.setBackground(StyleManager.PROGRESS_PURPLE);
-        quickProcureBtn.setForeground(Color.WHITE);
-        quickProcureBtn.setFocusPainted(false);
-        
-        startRndBtn = new JButton("开始研发");
-        StyleManager.stylePrimaryButton(startRndBtn);
-        startRndBtn.setPreferredSize(new Dimension(120, 40));
-        
-        startCertBtn = new JButton("开始认证");
-        StyleManager.styleSuccessButton(startCertBtn);
-        startCertBtn.setPreferredSize(new Dimension(120, 40));
-        
-        // 进度条
         rndProgressBar = new JProgressBar(0, 100);
         rndProgressBar.setStringPainted(true);
         rndProgressBar.setPreferredSize(new Dimension(200, 25));
@@ -123,7 +110,6 @@ public class MainFrame extends JFrame {
         certProgressBar.setPreferredSize(new Dimension(200, 25));
         certProgressBar.setFont(StyleManager.FONT_DEFAULT);
         
-        // 状态标签
         rndStageLabel = new JLabel();
         StyleManager.styleDefaultLabel(rndStageLabel);
         
@@ -132,6 +118,7 @@ public class MainFrame extends JFrame {
         
         bomStatusLabel = new JLabel();
         StyleManager.styleHeaderLabel(bomStatusLabel);
+        bomStatusLabel.setHorizontalAlignment(SwingConstants.CENTER);
         
         pendingOrdersLabel = new JLabel();
         StyleManager.styleDefaultLabel(pendingOrdersLabel);
@@ -139,28 +126,19 @@ public class MainFrame extends JFrame {
         inventoryValueLabel = new JLabel();
         StyleManager.styleDefaultLabel(inventoryValueLabel);
         
-        // 状态文本区域
-        statusTextArea = new JTextArea();
-        statusTextArea.setEditable(false);
-        statusTextArea.setFont(StyleManager.FONT_MONO);
-        statusTextArea.setLineWrap(true);
-        statusTextArea.setWrapStyleWord(true);
-        statusTextArea.setBackground(StyleManager.BG_STATUS);
-        statusTextArea.setForeground(StyleManager.TEXT_PRIMARY);
-        
-        // 事件日志
         eventLogTextArea = new JTextArea();
         eventLogTextArea.setEditable(false);
         eventLogTextArea.setFont(StyleManager.FONT_SMALL);
         eventLogTextArea.setLineWrap(true);
         eventLogTextArea.setWrapStyleWord(true);
         eventLogTextArea.setBackground(StyleManager.BG_PANEL);
-        eventLogTextArea.setForeground(StyleManager.TEXT_SECONDARY);
+        eventLogTextArea.setForeground(StyleManager.TEXT_PRIMARY);
+        eventLogTextArea.setMargin(new Insets(5, 5, 5, 5));
         
-        // 功能面板
         cardLayout = new CardLayout();
         mainContentPanel = new JPanel(cardLayout);
         mainContentPanel.setBackground(StyleManager.BG_MAIN);
+        mainContentPanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
         
         dashboardPanel = new DashboardPanel(gameState, this);
         procurementPanel = new ProcurementPanel(gameState, this);
@@ -178,7 +156,6 @@ public class MainFrame extends JFrame {
         mainContentPanel.add(certificationPanel, "Certification");
         mainContentPanel.add(eventLogPanel, "EventLog");
         
-        // 添加按钮事件
         nextDayBtn.addActionListener(e -> advanceDays(1));
         nextWeekBtn.addActionListener(e -> advanceDays(7));
         nextMonthBtn.addActionListener(e -> advanceDays(30));
@@ -187,35 +164,57 @@ public class MainFrame extends JFrame {
         startCertBtn.addActionListener(e -> toggleCert());
     }
     
+    private JButton createStyledButton(String text, Color bgColor) {
+        JButton button = new JButton(text);
+        button.setPreferredSize(BTN_SIZE);
+        button.setMinimumSize(BTN_SIZE);
+        button.setMaximumSize(BTN_SIZE);
+        button.setBackground(bgColor);
+        button.setForeground(Color.WHITE);
+        button.setFont(new Font("Microsoft YaHei", Font.BOLD, 13));
+        button.setFocusPainted(false);
+        button.setBorderPainted(true);
+        button.setOpaque(true);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        button.setBorder(BorderFactory.createRaisedBevelBorder());
+        return button;
+    }
+    
+    private JButton createNavButton(String text, String cardName) {
+        JButton button = new JButton(text);
+        button.setPreferredSize(BTN_SIZE);
+        button.setMinimumSize(BTN_SIZE);
+        button.setMaximumSize(BTN_SIZE);
+        button.setBackground(new Color(240, 240, 245));
+        button.setForeground(StyleManager.TEXT_PRIMARY);
+        button.setFont(new Font("Microsoft YaHei", Font.BOLD, 13));
+        button.setFocusPainted(false);
+        button.setBorderPainted(true);
+        button.setOpaque(true);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        button.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(200, 200, 200)),
+            BorderFactory.createEmptyBorder(5, 15, 5, 15)
+        ));
+        button.addActionListener(e -> cardLayout.show(mainContentPanel, cardName));
+        return button;
+    }
+    
     private void layoutComponents() {
         setLayout(new BorderLayout(0, 0));
         
-        // ========== 顶部状态栏 ==========
         JPanel topPanel = new JPanel(new BorderLayout(10, 0));
-        topPanel.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
+        topPanel.setBorder(BorderFactory.createEmptyBorder(12, 15, 12, 15));
         topPanel.setBackground(StyleManager.BG_HEADER);
         
-        // 左侧状态信息
-        JPanel statusLeftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 5));
+        JPanel statusLeftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 25, 5));
         statusLeftPanel.setOpaque(false);
         
-        // 时间信息
-        JPanel timePanel = createInfoPanel("项目时间", timeLabel, StyleManager.TEXT_PRIMARY);
-        statusLeftPanel.add(timePanel);
+        statusLeftPanel.add(createInfoPanel("项目时间", timeLabel, StyleManager.TEXT_PRIMARY));
+        statusLeftPanel.add(createInfoPanel("可用资金", moneyLabel, StyleManager.TEXT_SUCCESS));
+        statusLeftPanel.add(createInfoPanel("每日消耗", burnRateLabel, StyleManager.TEXT_SECONDARY));
+        statusLeftPanel.add(createInfoPanel("资金预警", daysLeftLabel, StyleManager.TEXT_WARNING));
         
-        // 资金信息
-        JPanel moneyPanel = createInfoPanel("可用资金", moneyLabel, StyleManager.TEXT_SUCCESS);
-        statusLeftPanel.add(moneyPanel);
-        
-        // 消耗信息
-        JPanel burnPanel = createInfoPanel("每日消耗", burnRateLabel, StyleManager.TEXT_SECONDARY);
-        statusLeftPanel.add(burnPanel);
-        
-        // 资金剩余天数
-        JPanel daysPanel = createInfoPanel("资金预警", daysLeftLabel, StyleManager.TEXT_WARNING);
-        statusLeftPanel.add(daysPanel);
-        
-        // 右侧进度条
         JPanel progressPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 5));
         progressPanel.setOpaque(false);
         
@@ -227,69 +226,57 @@ public class MainFrame extends JFrame {
         topPanel.add(statusLeftPanel, BorderLayout.WEST);
         topPanel.add(progressPanel, BorderLayout.EAST);
         
-        // ========== 左侧快捷操作面板 ==========
         JPanel leftPanel = new JPanel();
         leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
         leftPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 10));
-        leftPanel.setBackground(StyleManager.BG_PANEL);
-        leftPanel.setPreferredSize(new Dimension(180, 0));
+        leftPanel.setBackground(new Color(245, 245, 250));
+        leftPanel.setPreferredSize(new Dimension(200, 0));
         
-        // 时间控制
         JPanel timeControlPanel = new JPanel();
         timeControlPanel.setLayout(new BoxLayout(timeControlPanel, BoxLayout.Y_AXIS));
-        timeControlPanel.setBorder(StyleManager.createTitledBorder("时间控制", StyleManager.TEXT_PRIMARY));
+        timeControlPanel.setBorder(createTitledBorder("时间控制"));
         timeControlPanel.setOpaque(false);
         timeControlPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         
-        nextDayBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
-        nextWeekBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
-        nextMonthBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JPanel timeBtnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 5));
+        timeBtnPanel.setOpaque(false);
+        timeBtnPanel.add(nextDayBtn);
+        timeBtnPanel.add(nextWeekBtn);
+        timeBtnPanel.add(nextMonthBtn);
         
-        timeControlPanel.add(nextDayBtn);
-        timeControlPanel.add(Box.createVerticalStrut(8));
-        timeControlPanel.add(nextWeekBtn);
-        timeControlPanel.add(Box.createVerticalStrut(8));
-        timeControlPanel.add(nextMonthBtn);
+        timeControlPanel.add(timeBtnPanel);
         
-        // 快捷操作
         JPanel quickActionPanel = new JPanel();
         quickActionPanel.setLayout(new BoxLayout(quickActionPanel, BoxLayout.Y_AXIS));
-        quickActionPanel.setBorder(StyleManager.createTitledBorder("快捷操作", StyleManager.TEXT_PRIMARY));
+        quickActionPanel.setBorder(createTitledBorder("快捷操作"));
         quickActionPanel.setOpaque(false);
         quickActionPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         
-        quickProcureBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
-        startRndBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
-        startCertBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JPanel quickBtnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 5));
+        quickBtnPanel.setOpaque(false);
+        quickBtnPanel.add(quickProcureBtn);
+        quickBtnPanel.add(startRndBtn);
+        quickBtnPanel.add(startCertBtn);
         
-        quickActionPanel.add(quickProcureBtn);
-        quickActionPanel.add(Box.createVerticalStrut(8));
-        quickActionPanel.add(startRndBtn);
-        quickActionPanel.add(Box.createVerticalStrut(8));
-        quickActionPanel.add(startCertBtn);
+        quickActionPanel.add(quickBtnPanel);
         
-        // 功能导航
         JPanel navPanel = new JPanel();
         navPanel.setLayout(new BoxLayout(navPanel, BoxLayout.Y_AXIS));
-        navPanel.setBorder(StyleManager.createTitledBorder("功能导航", StyleManager.TEXT_PRIMARY));
+        navPanel.setBorder(createTitledBorder("功能导航"));
         navPanel.setOpaque(false);
         navPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         
-        JButton[] navButtons = {
-            createNavButton("仪表盘", "Dashboard"),
-            createNavButton("采购系统", "Procurement"),
-            createNavButton("BOM管理", "BOM"),
-            createNavButton("库存管理", "Inventory"),
-            createNavButton("研发进度", "RnD"),
-            createNavButton("认证系统", "Certification"),
-            createNavButton("事件日志", "EventLog")
-        };
+        JPanel navBtnPanel = new JPanel(new GridLayout(0, 1, 0, 8));
+        navBtnPanel.setOpaque(false);
+        navBtnPanel.add(createNavButton("仪表盘", "Dashboard"));
+        navBtnPanel.add(createNavButton("采购系统", "Procurement"));
+        navBtnPanel.add(createNavButton("BOM管理", "BOM"));
+        navBtnPanel.add(createNavButton("库存管理", "Inventory"));
+        navBtnPanel.add(createNavButton("研发进度", "RnD"));
+        navBtnPanel.add(createNavButton("认证系统", "Certification"));
+        navBtnPanel.add(createNavButton("事件日志", "EventLog"));
         
-        for (JButton btn : navButtons) {
-            btn.setAlignmentX(Component.LEFT_ALIGNMENT);
-            navPanel.add(btn);
-            navPanel.add(Box.createVerticalStrut(5));
-        }
+        navPanel.add(navBtnPanel);
         
         leftPanel.add(timeControlPanel);
         leftPanel.add(Box.createVerticalStrut(15));
@@ -298,26 +285,17 @@ public class MainFrame extends JFrame {
         leftPanel.add(navPanel);
         leftPanel.add(Box.createVerticalGlue());
         
-        // ========== 中央区域 ==========
         JPanel centerPanel = new JPanel(new BorderLayout(5, 5));
         centerPanel.setBorder(BorderFactory.createEmptyBorder(15, 10, 15, 15));
         centerPanel.setBackground(StyleManager.BG_MAIN);
         
-        // 顶部关键指标
         JPanel keyMetricsPanel = new JPanel(new GridLayout(1, 4, 15, 0));
         keyMetricsPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
         keyMetricsPanel.setOpaque(false);
         
-        // 研发进度卡片
         JPanel rndCard = createMetricCard("研发进度", rndProgressBar, rndStageLabel, StyleManager.PROGRESS_BLUE);
-        
-        // 认证进度卡片
         JPanel certCard = createMetricCard("认证进度", certProgressBar, certStageLabel, StyleManager.PROGRESS_GREEN);
-        
-        // BOM状态卡片
         JPanel bomCard = createStatusCard("BOM状态", bomStatusLabel, StyleManager.BG_INFO);
-        
-        // 订单库存卡片
         JPanel orderCard = createDualStatusCard("待到货订单", pendingOrdersLabel, "库存价值", inventoryValueLabel, StyleManager.BG_WARNING);
         
         keyMetricsPanel.add(rndCard);
@@ -325,31 +303,58 @@ public class MainFrame extends JFrame {
         keyMetricsPanel.add(bomCard);
         keyMetricsPanel.add(orderCard);
         
-        // 主内容区域 (使用卡片布局切换)
         JPanel contentWrapper = new JPanel(new BorderLayout());
         contentWrapper.setOpaque(false);
+        contentWrapper.setBorder(BorderFactory.createTitledBorder(
+            BorderFactory.createLineBorder(StyleManager.BORDER_LIGHT),
+            " 详细功能面板 ",
+            TitledBorder.LEFT,
+            TitledBorder.TOP,
+            StyleManager.FONT_HEADER,
+            StyleManager.TEXT_PRIMARY
+        ));
         contentWrapper.add(mainContentPanel, BorderLayout.CENTER);
         
         centerPanel.add(keyMetricsPanel, BorderLayout.NORTH);
         centerPanel.add(contentWrapper, BorderLayout.CENTER);
         
-        // ========== 底部事件日志 ==========
         JPanel bottomPanel = new JPanel(new BorderLayout());
         bottomPanel.setBorder(BorderFactory.createEmptyBorder(5, 15, 15, 15));
         bottomPanel.setBackground(StyleManager.BG_MAIN);
-        bottomPanel.setPreferredSize(new Dimension(0, 150));
+        bottomPanel.setPreferredSize(new Dimension(0, 160));
         
         JScrollPane logScrollPane = new JScrollPane(eventLogTextArea);
-        logScrollPane.setBorder(StyleManager.createTitledBorder("实时事件日志", StyleManager.TEXT_PRIMARY));
+        logScrollPane.setBorder(BorderFactory.createTitledBorder(
+            BorderFactory.createLineBorder(StyleManager.BORDER_LIGHT),
+            " 实时事件日志 ",
+            TitledBorder.LEFT,
+            TitledBorder.TOP,
+            StyleManager.FONT_HEADER,
+            StyleManager.TEXT_PRIMARY
+        ));
         logScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
+        logScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         
         bottomPanel.add(logScrollPane, BorderLayout.CENTER);
         
-        // ========== 整体布局 ==========
         add(topPanel, BorderLayout.NORTH);
         add(leftPanel, BorderLayout.WEST);
         add(centerPanel, BorderLayout.CENTER);
         add(bottomPanel, BorderLayout.SOUTH);
+    }
+    
+    private TitledBorder createTitledBorder(String title) {
+        TitledBorder border = BorderFactory.createTitledBorder(
+            BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(180, 180, 200)),
+                BorderFactory.createEmptyBorder(8, 10, 8, 10)
+            ),
+            " " + title + " "
+        );
+        border.setTitleFont(StyleManager.FONT_HEADER);
+        border.setTitleColor(StyleManager.TEXT_PRIMARY);
+        border.setTitleJustification(TitledBorder.LEFT);
+        return border;
     }
     
     private JPanel createInfoPanel(String label, JLabel value, Color valueColor) {
@@ -358,8 +363,8 @@ public class MainFrame extends JFrame {
         panel.setOpaque(false);
         
         JLabel titleLabel = new JLabel(label);
-        titleLabel.setFont(StyleManager.FONT_SMALL);
-        titleLabel.setForeground(StyleManager.TEXT_MUTED);
+        titleLabel.setFont(new Font("Microsoft YaHei", Font.PLAIN, 11));
+        titleLabel.setForeground(StyleManager.TEXT_PRIMARY);
         titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         
         value.setForeground(valueColor);
@@ -372,20 +377,21 @@ public class MainFrame extends JFrame {
     }
     
     private JPanel createMetricCard(String title, JProgressBar progressBar, JLabel stageLabel, Color accentColor) {
-        JPanel card = new JPanel(new BorderLayout(5, 5));
+        JPanel card = new JPanel(new BorderLayout(8, 8));
         card.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(StyleManager.BORDER_LIGHT),
-            BorderFactory.createEmptyBorder(10, 15, 10, 15)
+            BorderFactory.createLineBorder(new Color(200, 200, 220)),
+            BorderFactory.createEmptyBorder(12, 15, 12, 15)
         ));
-        card.setBackground(StyleManager.BG_PANEL);
+        card.setBackground(Color.WHITE);
         
         JLabel titleLabel = new JLabel(title);
-        titleLabel.setFont(StyleManager.FONT_HEADER);
+        titleLabel.setFont(new Font("Microsoft YaHei", Font.BOLD, 14));
         titleLabel.setForeground(StyleManager.TEXT_PRIMARY);
         
         progressBar.setForeground(accentColor);
+        progressBar.setBackground(new Color(230, 230, 240));
         
-        stageLabel.setForeground(StyleManager.TEXT_SECONDARY);
+        stageLabel.setForeground(StyleManager.TEXT_PRIMARY);
         
         JPanel contentPanel = new JPanel();
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
@@ -401,18 +407,16 @@ public class MainFrame extends JFrame {
     }
     
     private JPanel createStatusCard(String title, JLabel statusLabel, Color bgColor) {
-        JPanel card = new JPanel(new BorderLayout(5, 5));
+        JPanel card = new JPanel(new BorderLayout(8, 8));
         card.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(StyleManager.BORDER_LIGHT),
-            BorderFactory.createEmptyBorder(10, 15, 10, 15)
+            BorderFactory.createLineBorder(new Color(200, 200, 220)),
+            BorderFactory.createEmptyBorder(12, 15, 12, 15)
         ));
         card.setBackground(bgColor);
         
         JLabel titleLabel = new JLabel(title);
-        titleLabel.setFont(StyleManager.FONT_HEADER);
+        titleLabel.setFont(new Font("Microsoft YaHei", Font.BOLD, 14));
         titleLabel.setForeground(StyleManager.TEXT_PRIMARY);
-        
-        statusLabel.setHorizontalAlignment(SwingConstants.CENTER);
         
         card.add(titleLabel, BorderLayout.NORTH);
         card.add(statusLabel, BorderLayout.CENTER);
@@ -421,20 +425,20 @@ public class MainFrame extends JFrame {
     }
     
     private JPanel createDualStatusCard(String title1, JLabel label1, String title2, JLabel label2, Color bgColor) {
-        JPanel card = new JPanel(new GridLayout(2, 2, 5, 5));
+        JPanel card = new JPanel(new GridLayout(2, 2, 10, 8));
         card.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(StyleManager.BORDER_LIGHT),
-            BorderFactory.createEmptyBorder(10, 15, 10, 15)
+            BorderFactory.createLineBorder(new Color(200, 200, 220)),
+            BorderFactory.createEmptyBorder(12, 15, 12, 15)
         ));
         card.setBackground(bgColor);
         
         JLabel title1Label = new JLabel(title1);
-        title1Label.setFont(StyleManager.FONT_SMALL);
-        title1Label.setForeground(StyleManager.TEXT_MUTED);
+        title1Label.setFont(new Font("Microsoft YaHei", Font.PLAIN, 12));
+        title1Label.setForeground(StyleManager.TEXT_PRIMARY);
         
         JLabel title2Label = new JLabel(title2);
-        title2Label.setFont(StyleManager.FONT_SMALL);
-        title2Label.setForeground(StyleManager.TEXT_MUTED);
+        title2Label.setFont(new Font("Microsoft YaHei", Font.PLAIN, 12));
+        title2Label.setForeground(StyleManager.TEXT_PRIMARY);
         
         card.add(title1Label);
         card.add(title2Label);
@@ -442,22 +446,6 @@ public class MainFrame extends JFrame {
         card.add(label2);
         
         return card;
-    }
-    
-    private JButton createNavButton(String text, String cardName) {
-        JButton button = new JButton(text);
-        button.setFont(StyleManager.FONT_DEFAULT);
-        button.setForeground(StyleManager.TEXT_PRIMARY);
-        button.setBackground(StyleManager.BG_STATUS);
-        button.setFocusPainted(false);
-        button.setBorderPainted(false);
-        button.setOpaque(true);
-        button.setPreferredSize(new Dimension(140, 30));
-        button.setMaximumSize(new Dimension(140, 30));
-        
-        button.addActionListener(e -> cardLayout.show(mainContentPanel, cardName));
-        
-        return button;
     }
     
     private void advanceDays(int days) {
@@ -592,21 +580,16 @@ public class MainFrame extends JFrame {
     public void updateDisplay() {
         int currentDay = gameState.getCurrentDay();
         int maxDays = gameState.getMaxDays();
-        int daysRemaining = maxDays - currentDay;
         
-        // 更新时间显示
         timeLabel.setText("第 " + currentDay + " 天 / " + maxDays + " 天");
         
-        // 更新资金显示
         double money = gameState.getMoney();
         moneyLabel.setText(String.format("%,.0f 元", money));
         moneyLabel.setForeground(StyleManager.getMoneyColor(money, 100000, 500000));
         
-        // 更新消耗显示
         double burnRate = gameState.getFinanceSystem().calculateBurnRate();
         burnRateLabel.setText(String.format("%,.0f 元/天", burnRate));
         
-        // 更新资金剩余天数
         int daysUntilInsolvency = gameState.getFinanceSystem().getDaysUntilInsolvency();
         if (daysUntilInsolvency == Integer.MAX_VALUE) {
             daysLeftLabel.setText("资金充足");
@@ -616,7 +599,6 @@ public class MainFrame extends JFrame {
             daysLeftLabel.setForeground(StyleManager.getDaysColor(daysUntilInsolvency, 30, 90));
         }
         
-        // 更新整体进度
         double rndProgress = gameState.getRndSystem().getOverallProgressPercentage();
         double certProgress = gameState.getCertificationSystem().getOverallProgressPercentage();
         double overallProgress = (rndProgress + certProgress) / 2;
@@ -625,7 +607,6 @@ public class MainFrame extends JFrame {
         overallProgressBar.setString(String.format("%.1f%%", overallProgress));
         overallProgressBar.setForeground(StyleManager.getProgressColor(overallProgress));
         
-        // 更新研发进度
         rndProgressBar.setValue((int) Math.round(rndProgress));
         rndProgressBar.setString(String.format("%.1f%%", rndProgress));
         rndProgressBar.setForeground(StyleManager.PROGRESS_BLUE);
@@ -635,34 +616,32 @@ public class MainFrame extends JFrame {
             rndStageLabel.setForeground(StyleManager.TEXT_SUCCESS);
         } else if (gameState.getRndSystem().isRndInProgress()) {
             rndStageLabel.setText("进行中: " + gameState.getRndSystem().getCurrentStage().getName());
-            rndStageLabel.setForeground(StyleManager.TEXT_INFO);
+            rndStageLabel.setForeground(StyleManager.TEXT_PRIMARY);
         } else {
             rndStageLabel.setText("待开始: " + (gameState.getRndSystem().getCurrentStage() != null ? 
                 gameState.getRndSystem().getCurrentStage().getName() : "-"));
-            rndStageLabel.setForeground(StyleManager.TEXT_MUTED);
+            rndStageLabel.setForeground(StyleManager.TEXT_PRIMARY);
         }
         
-        // 更新认证进度
         certProgressBar.setValue((int) Math.round(certProgress));
         certProgressBar.setString(String.format("%.1f%%", certProgress));
         certProgressBar.setForeground(StyleManager.PROGRESS_GREEN);
         
         if (!gameState.getRndSystem().isAllStagesComplete()) {
             certStageLabel.setText("需先完成研发");
-            certStageLabel.setForeground(StyleManager.TEXT_MUTED);
+            certStageLabel.setForeground(StyleManager.TEXT_PRIMARY);
         } else if (gameState.getCertificationSystem().isFullyCertified()) {
             certStageLabel.setText("全部完成 ✓");
             certStageLabel.setForeground(StyleManager.TEXT_SUCCESS);
         } else if (gameState.getCertificationSystem().isCertificationInProgress()) {
             certStageLabel.setText("进行中: " + gameState.getCertificationSystem().getCurrentStage().getName());
-            certStageLabel.setForeground(StyleManager.TEXT_INFO);
+            certStageLabel.setForeground(StyleManager.TEXT_PRIMARY);
         } else {
             certStageLabel.setText("待申请: " + (gameState.getCertificationSystem().getCurrentStage() != null ? 
                 gameState.getCertificationSystem().getCurrentStage().getName() : "-"));
-            certStageLabel.setForeground(StyleManager.TEXT_MUTED);
+            certStageLabel.setForeground(StyleManager.TEXT_PRIMARY);
         }
         
-        // 更新BOM状态
         boolean bomFulfilled = gameState.getBom().isFulfilledByInventory(gameState.getInventory());
         if (bomFulfilled) {
             bomStatusLabel.setText("已配齐 ✓");
@@ -672,16 +651,15 @@ public class MainFrame extends JFrame {
             bomStatusLabel.setForeground(StyleManager.TEXT_DANGER);
         }
         
-        // 更新订单和库存
         long pendingCount = gameState.getPurchaseOrders().stream()
             .filter(o -> "PENDING".equals(o.getStatus())).count();
         pendingOrdersLabel.setText(pendingCount + " 个");
-        pendingOrdersLabel.setForeground(pendingCount > 0 ? StyleManager.TEXT_WARNING : StyleManager.TEXT_MUTED);
+        pendingOrdersLabel.setForeground(StyleManager.TEXT_PRIMARY);
         
         double inventoryValue = gameState.getInventory().getTotalInventoryValue();
         inventoryValueLabel.setText(String.format("%,.0f 元", inventoryValue));
+        inventoryValueLabel.setForeground(StyleManager.TEXT_PRIMARY);
         
-        // 更新按钮状态
         startRndBtn.setEnabled(!gameState.getRndSystem().isAllStagesComplete() && 
                                 !gameState.getRndSystem().isRndInProgress() &&
                                 gameState.getRndSystem().canStartStage());
@@ -695,7 +673,6 @@ public class MainFrame extends JFrame {
         startCertBtn.setText(gameState.getCertificationSystem().isCertificationInProgress() ? "进行中..." :
                             (gameState.getCertificationSystem().isFullyCertified() ? "已完成" : "开始认证"));
         
-        // 更新事件日志
         StringBuilder logBuilder = new StringBuilder();
         for (String event : gameState.getEventLog()) {
             logBuilder.append(event).append("\n");
@@ -704,7 +681,6 @@ public class MainFrame extends JFrame {
         eventLogTextArea.setText(logBuilder.toString());
         eventLogTextArea.setCaretPosition(0);
         
-        // 更新功能面板
         dashboardPanel.updateDisplay();
         procurementPanel.updateDisplay();
         bomPanel.updateDisplay();

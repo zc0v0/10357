@@ -18,9 +18,9 @@ public class StyleManager {
     public static final Color BG_INFO = new Color(224, 242, 254);
     
     // ========== 文本颜色 ==========
-    public static final Color TEXT_PRIMARY = new Color(15, 23, 42);
-    public static final Color TEXT_SECONDARY = new Color(71, 85, 105);
-    public static final Color TEXT_MUTED = new Color(100, 116, 139);
+    public static final Color TEXT_PRIMARY = Color.BLACK;
+    public static final Color TEXT_SECONDARY = Color.BLACK;
+    public static final Color TEXT_MUTED = Color.BLACK;
     public static final Color TEXT_DANGER = new Color(220, 38, 38);
     public static final Color TEXT_SUCCESS = new Color(22, 163, 74);
     public static final Color TEXT_WARNING = new Color(245, 158, 11);
